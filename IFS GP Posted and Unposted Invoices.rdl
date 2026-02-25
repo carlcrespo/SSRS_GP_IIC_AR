@@ -1,0 +1,2107 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner" xmlns:am="http://schemas.microsoft.com/sqlserver/reporting/authoringmetadata">
+  <Description>Version: Deploy4</Description>
+  <am:AuthoringMetadata>
+    <am:CreatedBy>
+      <am:Name>SSDTRS</am:Name>
+      <am:Version>17.14.36804.6</am:Version>
+    </am:CreatedBy>
+    <am:UpdatedBy>
+      <am:Name>SSDTRS</am:Name>
+      <am:Version>17.14.36804.6</am:Version>
+    </am:UpdatedBy>
+    <am:LastModifiedTimestamp>2026-02-24T21:50:18.0263588Z</am:LastModifiedTimestamp>
+  </am:AuthoringMetadata>
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="DataSource1">
+      <DataSourceReference>IIC01</DataSourceReference>
+      <rd:SecurityType>Integrated</rd:SecurityType>
+      <rd:DataSourceID>ea292e44-21a9-4843-8c8c-6419ea7b32a8</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="TypeID">
+      <Query>
+        <DataSourceName>DataSource1</DataSourceName>
+        <CommandText>--20191118
+
+;
+WITH
+cte_rpt
+AS
+(
+select 
+	T1.DOCID [Type ID], 
+	T1.BACHNUMB [Batch Number],
+	T1.CUSTNMBR [Customer Number],
+	T1.CUSTNAME [Customer Name],
+	T1.CSTPONBR [CUST PO NUMBER],
+	T1.SOPNUMBE [Invoice Number],
+	convert(Money,T1.DOCAMNT) as [Document Amount],
+	format(T1.DOCDATE,'MM/dd/yyyy')  as [Doc Date],  
+	format(T1.ACTLSHIP, 'MM/dd/yyy') as [Actual Ship Date],
+	T1.PRBTADCD [Bill-to],
+	T1.PRSTADCD [Ship-to],
+	T1.SHIPMTHD [Shipping Method]
+FROM slbSalesOrders T1
+LEFT JOIN 
+ (
+	 SELECT 
+		C.Extender_Record_ID, C.[_1]
+		, isnull(B100.[Sales Contact Name (QMS-11)_100],'') as [Sales Contact Name (QMS-11)_100]
+		, isnull(B101.[Sales Contact E-mail Address_101],'') as [Sales Contact E-mail Address_101]
+		, isnull(B102.[Sales Contact Phone Number_102],'') as [Sales Contact Phone Number_102]
+		, isnull(B103.[Sales Operations Notes_103],'') as [Sales Operations Notes_103]
+		, isnull(B104.[Customer Service Notes_104],'') as [Customer Service Notes_104]
+		, isnull(B105.[Lead Origin_105],0) as [Lead Origin_105]
+		, isnull(B106.[Lead Origin Details_106],'') as [Lead Origin Details_106] 
+	 From 
+		(
+		SELECT EXT01100.Extender_Record_ID, Extender_Key_Values_1 as [_1] 
+		FROM IIC01..EXT01100 
+		WHERE EXT01100.Extender_Window_ID = 'CUST_DETAILS'
+		) C 
+
+	  LEFT join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Sales Contact Name (QMS-11)_100] 
+		FROM [IIC01]..EXT01101
+		where Field_ID = 100
+		) B100
+		 on C.Extender_Record_ID = B100.Extender_Record_ID 
+		 and C.Extender_Record_ID = B100.Extender_Record_ID 
+		 
+		 LEFT join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Sales Contact E-mail Address_101] 
+		FROM [IIC01]..EXT01101
+		where Field_ID = 101
+		) B101
+		 on C.Extender_Record_ID = B101.Extender_Record_ID 
+		 and C.Extender_Record_ID = B101.Extender_Record_ID 
+
+		 left join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Sales Contact Phone Number_102] from [IIC01]..EXT01101
+		 where Field_ID = 102
+		 ) B102
+		 on C.Extender_Record_ID = B102.Extender_Record_ID 
+		 and C.Extender_Record_ID = B102.Extender_Record_ID 
+ 
+		 LEFT join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Sales Operations Notes_103] from [IIC01]..EXT01101
+		 where Field_ID = 103
+		 ) B103
+		 on C.Extender_Record_ID = B103.Extender_Record_ID 
+		 and C.Extender_Record_ID = B103.Extender_Record_ID 
+
+		 left join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Customer Service Notes_104] from [IIC01]..EXT01101
+		 where Field_ID = 104
+		 ) B104
+		 on C.Extender_Record_ID = B104.Extender_Record_ID 
+		 and C.Extender_Record_ID = B104.Extender_Record_ID 
+
+		 left join 
+		(select Extender_Record_ID, TOTAL as [Lead Origin_105] from [IIC01]..EXT01103
+		 where Field_ID = 105
+		 ) B105
+		 on C.Extender_Record_ID = B105.Extender_Record_ID 
+		 and C.Extender_Record_ID = B105.Extender_Record_ID 
+
+		 left join 
+		(
+		SELECT Extender_Record_ID, STRGA255 as [Lead Origin Details_106] from [IIC01]..EXT01101
+		 where Field_ID = 106
+		 ) B106
+		 on C.Extender_Record_ID = B106.Extender_Record_ID 
+		 and C.Extender_Record_ID = B106.Extender_Record_ID 
+) T2
+ on T2.[_1] = T1.CUSTNMBR
+ 
+ LEFT JOIN 
+ (
+ SELECT 
+	C.Extender_Record_ID, C.[_1]
+	, isnull(B107.[Transferred To (via eMail)_107],0) as [Transferred To (via eMail)_107]
+	, isnull(B108.[Transfer eMail Date_108],'19000101') as [Transfer eMail Date_108]
+	, isnull(B109.[Lead eMail Address_109],'') as [Lead eMail Address_109]
+	, isnull(B110.[Lead Phone Number_110],'') as [Lead Phone Number_110]
+	, isnull(B111.[Lead Full Name_111],'') as [Lead Full Name_111] 
+FROM 
+	(
+	SELECT EXT01100.Extender_Record_ID, Extender_Key_Values_1 as [_1] 
+	FROM IIC01..EXT01100 
+	WHERE EXT01100.Extender_Window_ID = 'EBAY_LEADS'
+	) C 
+	
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Transferred To (via eMail)_107] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 107
+	) B107
+	 on C.Extender_Record_ID = B107.Extender_Record_ID 
+	 and C.Extender_Record_ID = B107.Extender_Record_ID 
+	 left join 
+	(
+	SELECT Extender_Record_ID, DATE1 as [Transfer eMail Date_108] 
+	FROM [IIC01]..EXT01102
+	where Field_ID = 108
+	) B108
+	 on C.Extender_Record_ID = B108.Extender_Record_ID 
+	 and C.Extender_Record_ID = B108.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [Lead eMail Address_109] 
+	FROM [IIC01]..EXT01101
+	where Field_ID = 109
+	) B109
+	 on C.Extender_Record_ID = B109.Extender_Record_ID 
+	 and C.Extender_Record_ID = B109.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [Lead Phone Number_110] 
+	FROM [IIC01]..EXT01101
+	where Field_ID = 110) B110
+	 on C.Extender_Record_ID = B110.Extender_Record_ID 
+	 and C.Extender_Record_ID = B110.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [Lead Full Name_111] 
+	FROM [IIC01]..EXT01101
+	where Field_ID = 111
+	) B111
+	 on C.Extender_Record_ID = B111.Extender_Record_ID 
+	 and C.Extender_Record_ID = B111.Extender_Record_ID 
+) T3
+on T3.[_1] = T1.SOPNUMBE
+
+LEFT JOIN 
+(
+SELECT 
+	C.Extender_Record_ID, C.[_1]
+	, isnull(B158.[Exception_158],0) as [Exception_158]
+	, isnull(B159.[Ship-To Address Confirmed_159],0) as [Ship-To Address Confirmed_159]
+	, isnull(B160.[Quantities Confirmed_160],0) as [Quantities Confirmed_160]
+	, isnull(B161.[Prices Confirmed_161],0) as [Prices Confirmed_161]
+	, isnull(B162.[Cust Docs Comply with QMS_162],0) as [Cust Docs Comply with QMS_162]
+	, isnull(B163.[Additional Notes_163],'') as [Additional Notes_163]
+	, isnull(B164.[Primary SA_164],0) as [Primary SA_164]
+	, isnull(B165.[Freight Terms_165],0) as [Freight Terms_165]
+	, isnull(B166.[Bottom Line_166],'') as [Bottom Line_166]
+	, isnull(B167.[3% Non-Cash Surcharge OK?_167],0) as [3% Non-Cash Surcharge OK?_167]
+	, isnull(B168.[CCAF_168],'') as [CCAF_168]
+	, isnull(B169.[SharePoint URL_169],'') as [SharePoint URL_169]
+	, isnull(B170.[Freight Taxable?_170],0) as [Freight Taxable?_170]
+	, isnull(B171.[Customer Card Notes Confirmed_171],0) as [Customer Card Notes Confirmed_171]
+	, isnull(B172.[Priority Handling_172],0) as [Priority Handling_172] 
+FROM 
+	(
+	SELECT EXT01100.Extender_Record_ID, Extender_Key_Values_1 as [_1] 
+	FROM IIC01..EXT01100 
+	WHERE EXT01100.Extender_Window_ID = 'SA_CHECKLIST'
+	) C 
+
+	LEFT join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Exception_158] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 158
+	) B158
+	 on C.Extender_Record_ID = B158.Extender_Record_ID 
+	 and C.Extender_Record_ID = B158.Extender_Record_ID 
+ 
+	 LEFT join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Ship-To Address Confirmed_159] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 159
+	) B159
+	 on C.Extender_Record_ID = B159.Extender_Record_ID 
+	 and C.Extender_Record_ID = B159.Extender_Record_ID 
+
+	left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Quantities Confirmed_160] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 160
+	) B160
+	on C.Extender_Record_ID = B160.Extender_Record_ID 
+	and C.Extender_Record_ID = B160.Extender_Record_ID 
+
+	left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Prices Confirmed_161] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 161
+	) B161
+	on C.Extender_Record_ID = B161.Extender_Record_ID 
+	and C.Extender_Record_ID = B161.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Cust Docs Comply with QMS_162] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 162
+	) B162
+	 on C.Extender_Record_ID = B162.Extender_Record_ID 
+	 and C.Extender_Record_ID = B162.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [Additional Notes_163] 
+	FROM [IIC01]..EXT01101
+	where Field_ID = 163
+	) B163
+	 on C.Extender_Record_ID = B163.Extender_Record_ID 
+	 and C.Extender_Record_ID = B163.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Primary SA_164] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 164) B164
+	 on C.Extender_Record_ID = B164.Extender_Record_ID 
+	 and C.Extender_Record_ID = B164.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Freight Terms_165] 
+	FROM [IIC01]..EXT01103
+	where Field_ID = 165
+	) B165
+	 on C.Extender_Record_ID = B165.Extender_Record_ID 
+	 and C.Extender_Record_ID = B165.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [Bottom Line_166] 
+	FROM [IIC01]..EXT01101
+	 where Field_ID = 166
+	 ) B166
+	 on C.Extender_Record_ID = B166.Extender_Record_ID 
+	 and C.Extender_Record_ID = B166.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [3% Non-Cash Surcharge OK?_167] 
+	FROM [IIC01]..EXT01103
+	 where Field_ID = 167
+	 ) B167
+	 on C.Extender_Record_ID = B167.Extender_Record_ID 
+	 and C.Extender_Record_ID = B167.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [CCAF_168] 
+	FROM [IIC01]..EXT01101
+	 where Field_ID = 168
+	 ) B168
+	 on C.Extender_Record_ID = B168.Extender_Record_ID 
+	 and C.Extender_Record_ID = B168.Extender_Record_ID
+	  
+	 left join 
+	(
+	SELECT Extender_Record_ID, STRGA255 as [SharePoint URL_169] 
+	FROM [IIC01]..EXT01101
+	 where Field_ID = 169
+	 ) B169
+	 on C.Extender_Record_ID = B169.Extender_Record_ID 
+	 and C.Extender_Record_ID = B169.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Freight Taxable?_170] 
+	FROM [IIC01]..EXT01103
+	 where Field_ID = 170
+	 ) B170
+	 on C.Extender_Record_ID = B170.Extender_Record_ID 
+	 and C.Extender_Record_ID = B170.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Customer Card Notes Confirmed_171] 
+	FROM [IIC01]..EXT01103
+	 where Field_ID = 171
+	 ) B171
+	 on C.Extender_Record_ID = B171.Extender_Record_ID 
+	 and C.Extender_Record_ID = B171.Extender_Record_ID 
+
+	 left join 
+	(
+	SELECT Extender_Record_ID, TOTAL as [Priority Handling_172]
+	FROM [IIC01]..EXT01103
+	 where Field_ID = 172
+	 ) B172
+	on C.Extender_Record_ID = B172.Extender_Record_ID 
+	 and C.Extender_Record_ID = B172.Extender_Record_ID 
+) T4
+ON T4.[_1] = T1.SOPNUMBE
+
+LEFT JOIN [IIC01]..B3930200 T5 with (nolock) 
+ ON T5.[SOPNUMBE] = T1.SOPNUMBE and  T5.[SOPTYPE] = T1.SOPTYPE
+ AND T5.[BSSI_Facility_ID] = 10
+
+WHERE T1.DOCID IN ('CHARGEBACK', 'EARLY TERM', 'FREIGHT', 'IFS-DROP-INV', 'IFS-FREIGHT', 'IFS-STD-INV', 'LEASE', 'LEASE BUYOUT', 'PAY-AGENT', 'PROPERTY TAX', 'SALESTAX-CA', 'SALESTAX-OTHER')  
+--AND T1.DOCDATE between @date1 and @date2 
+)
+,
+cte_out
+AS
+(
+	SELECT 
+	r.[Type ID], 
+	r.[Batch Number],
+	r.[Customer Number],
+	r.[Customer Name],
+	r.[CUST PO NUMBER],
+	r.[Invoice Number],
+	r.[Document Amount],
+	r.[Doc Date],  
+	IIF(r.[Actual Ship Date]='01/01/1900','',r.[Actual Ship Date]) [Actual Ship Date],
+	r.[Bill-to],
+	r.[Ship-to],
+	r.[Shipping Method]
+FROM cte_rpt r
+)
+SELECT DISTINCT o.[Type ID]
+FROM cte_out o
+ORDER BY o.[Type ID]</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Type_ID">
+          <DataField>Type ID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="DataSet2">
+      <Query>
+        <DataSourceName>DataSource1</DataSourceName>
+        <QueryParameters>
+          <QueryParameter Name="@PostingStatus">
+            <Value>=Parameters!PostingStatus.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@DATE1">
+            <Value>=Parameters!DATE1.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@DATE2">
+            <Value>=Parameters!DATE2.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@Cust">
+            <Value>=Parameters!Cust.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@TypeID">
+            <Value>=Parameters!TypeID.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@PO">
+            <Value>=Parameters!PO.Value</Value>
+          </QueryParameter>
+        </QueryParameters>
+        <CommandText>--20191204
+
+--DECLARE @DATE1 date = NULL, @DATE2 date = NULL, @Cust VARCHAR(10) = ''
+--DECLARE @TypeID VARCHAR(20) = 'IFS-FREIGHT' 
+--DECLARE @PO VARCHAR(30) = '' --4500042358'
+
+--declare @PostingStatus INT = 1 --0 is unposted, 2 is posted, 1 is Unposted &amp; Posted
+;
+WITH
+cte_rpt
+AS
+(
+select 
+                T1.DOCID [Type ID], 
+                T1.BACHNUMB [Batch Number],
+                T1.CUSTNMBR [Customer Number],
+                T1.CUSTNAME [Customer Name],
+                T1.CSTPONBR [CUST PO NUMBER],
+                T1.SOPNUMBE [Invoice Number],
+                IIF(Left(T1.CURNCYID,3) = 'Z-C', convert(Money,T1.ORDOCAMT),convert(Money,T1.DOCAMNT)) as [Document Amount],
+                format(T1.DOCDATE,'MM/dd/yyyy')  as [Doc Date],  
+                format(T1.ACTLSHIP, 'MM/dd/yyy') as [Actual Ship Date],
+                T1.PRBTADCD [Bill-to],
+                T1.PRSTADCD [Ship-to],
+                T1.SHIPMTHD [Shipping Method],
+                           T1. PSTGSTUS [Posting Status],
+                           T1.PYMTRCVD [Payment Received],
+                           T1.SALSTERR,
+                           T1.SLPRSNID,
+						   T1.CURNCYID
+FROM slbSalesOrders T1
+
+LEFT JOIN [IIC01].dbo.B3930200 T5 with (nolock) 
+ ON T5.[SOPNUMBE] = T1.SOPNUMBE and  T5.[SOPTYPE] = T1.SOPTYPE
+AND T5.[BSSI_Facility_ID] = 10
+
+WHERE T1.DOCID IN ('CHARGEBACK', 'EARLY TERM', 'FREIGHT', 'IFS-DROP-INV', 'IFS-FREIGHT', 'IFS-STD-INV', 'LEASE', 'LEASE BUYOUT', 'PAY-AGENT', 'PROPERTY TAX', 'SALESTAX-CA', 'SALESTAX-OTHER')  
+AND T1.VOIDSTTS=0
+)
+,
+cte_out
+AS
+(
+-------------------------------------------------------------------
+SELECT  
+        r.[Type ID], 
+        r.[Batch Number],
+        r.[Customer Number],
+        r.[Customer Name],
+        r.[CUST PO NUMBER],
+        r.[Invoice Number],
+        r.[Document Amount],
+        r.[Doc Date],  
+        IIF(r.[Actual Ship Date]='01/01/1900','',r.[Actual Ship Date]) [Actual Ship Date],
+        r.[Bill-to],
+        r.[Ship-to],
+        r.[Shipping Method],
+        r.[Posting Status],
+              r.[Payment Received],
+              r.SALSTERR,
+              r.SLPRSNID,
+			  r.CURNCYID
+FROM cte_rpt r
+WHERE  
+ r.[Posting Status]= IIF(@PostingStatus=0,0
+                                            ,IIF(@PostingStatus=2,2,r.[Posting Status]))
+UNION SELECT  
+        r.[Type ID], 
+        r.[Batch Number],
+        r.[Customer Number],
+        r.[Customer Name],
+        r.[CUST PO NUMBER],
+        r.[Invoice Number],
+        r.[Document Amount],
+        r.[Doc Date],  
+        IIF(r.[Actual Ship Date]='01/01/1900','',r.[Actual Ship Date]) [Actual Ship Date],
+        r.[Bill-to],
+        r.[Ship-to],
+        r.[Shipping Method],
+        r.[Posting Status],
+              r.[Payment Received],
+              r.SALSTERR,
+              r.SLPRSNID,
+			  r.CURNCYID
+FROM cte_rpt r
+WHERE  
+ @PostingStatus=1
+
+)
+,
+cte_post
+AS
+       (
+       SELECT *
+       FROM cte_out o
+       WHERE @DATE1 IS NULL AND @DATE2 IS NULL
+       AND o.[Customer Number] LIKE @Cust + '%'
+       AND o.[Type ID] IN (@TypeID)
+       UNION  ALL
+       SELECT *
+       FROM cte_out o
+       WHERE @DATE1 IS NOT NULL AND @DATE2 IS NULL 
+       AND CONVERT(DATE,o.[Doc Date]) &gt;= @DATE1
+       AND o.[Customer Number] LIKE @Cust + '%'
+       AND o.[Type ID] IN (@TypeID)
+       UNION
+       SELECT *
+       FROM cte_out o
+       WHERE @DATE1 IS NULL AND @DATE2 IS NOT NULL 
+       AND CONVERT(DATE,o.[Doc Date]) &lt;= @DATE2
+       AND o.[Customer Number] LIKE @Cust + '%'
+       AND o.[Type ID] IN (@TypeID)
+       UNION
+       SELECT *
+       FROM cte_out o
+       WHERE CONVERT(DATE,o.[Doc Date]) BETWEEN @DATE1 AND @DATE2
+       AND o.[Customer Number] LIKE @Cust + '%'
+       AND o.[Type ID] IN (@TypeID)
+       UNION 
+       SELECT
+              '' [Type ID], 
+              '' [Batch Number],
+              '' [Customer Number],
+              '' [Customer Name],
+              '' [CUST PO NUMBER],
+              '' [Invoice Number],
+              '' [Document Amount],
+              'From and To Doc Dates reversed.' [Doc Date],
+              '' [Actual Ship Date],
+              '' [Bill-to],
+              '' [Ship-to],
+              '' [Shipping Method],
+              '' [Posting Status],
+              0 [Payment Received],
+              '' SALSTERR,
+              '' SLPRSNID,
+			  '' CURNCYID
+       FROM cte_out o
+       WHERE @DATE1 &gt; @DATE2
+       AND @DATE1 IS NOT NULL
+       AND @DATE2 IS NOT NULL 
+       AND o.[Customer Number] LIKE '%'
+       AND o.[Type ID] &lt;&gt; ''
+       )
+SELECT  
+       r.[Type ID], 
+       r.[Batch Number],
+       r.[Customer Number],
+       r.[Customer Name],
+       r.[CUST PO NUMBER],
+       r.[Invoice Number],
+       r.[Document Amount],
+       r.[Doc Date],  
+       r.[Actual Ship Date],
+       r.[Bill-to],
+       r.[Ship-to],
+       r.[Shipping Method],
+       CASE r.[Posting Status]
+              WHEN 0 THEN 'Unposted'
+              WHEN 2 THEN 'Posted'
+              ELSE ''
+              END [Posting Status],
+       r.[Payment Received],
+       r.SALSTERR,
+       r.SLPRSNID,
+	   r.CURNCYID
+FROM cte_post r
+WHERE r.[CUST PO NUMBER] LIKE '%'+@PO+'%'
+
+--WHERE r.[Invoice Number]='INV209252'</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Type_ID">
+          <DataField>Type ID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Batch_Number">
+          <DataField>Batch Number</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Customer_Number">
+          <DataField>Customer Number</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Customer_Name">
+          <DataField>Customer Name</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="CUST_PO_NUMBER">
+          <DataField>CUST PO NUMBER</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Invoice_Number">
+          <DataField>Invoice Number</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Document_Amount">
+          <DataField>Document Amount</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="Doc_Date">
+          <DataField>Doc Date</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Actual_Ship_Date">
+          <DataField>Actual Ship Date</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Bill_to">
+          <DataField>Bill-to</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Ship_to">
+          <DataField>Ship-to</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Shipping_Method">
+          <DataField>Shipping Method</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Posting_Status">
+          <DataField>Posting Status</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Payment_Received">
+          <DataField>Payment Received</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="SALSTERR">
+          <DataField>SALSTERR</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="SLPRSNID">
+          <DataField>SLPRSNID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="CURNCYID">
+          <DataField>CURNCYID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Textbox Name="textbox1">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>IFS GP Posted &amp; Unposted Invoices</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>20pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>SteelBlue</Color>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style />
+              </Paragraph>
+            </Paragraphs>
+            <rd:DefaultName>textbox1</rd:DefaultName>
+            <Height>0.36in</Height>
+            <Width>5.83333in</Width>
+            <Style>
+              <PaddingLeft>2pt</PaddingLeft>
+              <PaddingRight>2pt</PaddingRight>
+              <PaddingTop>2pt</PaddingTop>
+              <PaddingBottom>2pt</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Tablix Name="table1">
+            <TablixBody>
+              <TablixColumns>
+                <TablixColumn>
+                  <Width>1.47917in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.08333in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>3.27083in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>2.11458in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.32292in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>0.54167in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.35417in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.20833in</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.40625in</Width>
+                </TablixColumn>
+              </TablixColumns>
+              <TablixRows>
+                <TablixRow>
+                  <Height>0.22in</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox2">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Type ID</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox2</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox4">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Cust Num</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox4</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox5">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Cust Name</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox5</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox6">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>PO Num</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox6</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox26">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Post Status</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox26</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox7">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Invoice Num</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox7</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox8">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Doc Amt</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox8</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <RightBorder>
+                              <Style>None</Style>
+                            </RightBorder>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox15">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox15</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <LeftBorder>
+                              <Style>None</Style>
+                            </LeftBorder>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox9">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Doc Date</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox9</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox10">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Act Ship Date</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox10</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox11">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Bill to</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox11</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox12">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Ship to</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox12</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="textbox13">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Ship Method</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>textbox13</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox16">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Payment Received</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox16</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox22">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Rep ID</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox22</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox18">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Rep Territory</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox18</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox24">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Batch ID</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <FontSize>11pt</FontSize>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>White</Color>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox24</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <BackgroundColor>SteelBlue</BackgroundColor>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.21in</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Type_ID">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Type_ID.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Type_ID</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Customer_Number">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Customer_Number.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Customer_Number</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Customer_Name">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Customer_Name.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Customer_Name</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="CUST_PO_NUMBER">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!CUST_PO_NUMBER.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>CUST_PO_NUMBER</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Posting_Status">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Posting_Status.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Posting_Status</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Invoice_Number">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Invoice_Number.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Invoice_Number</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Document_Amount">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Document_Amount.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <Format>'$'0.00;('$'0.00)</Format>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Document_Amount</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <RightBorder>
+                              <Style>None</Style>
+                            </RightBorder>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                            <rd:FormatSymbolCulture>en-US</rd:FormatSymbolCulture>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="CURNCYID">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=IIF(Left(Fields!CURNCYID.Value,3) = "Z-C", "CAD", "USD")</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>CURNCYID</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <LeftBorder>
+                              <Style>None</Style>
+                            </LeftBorder>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Doc_Date">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Doc_Date.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Doc_Date</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Actual_Ship_Date">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Actual_Ship_Date.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Actual_Ship_Date</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Bill_to">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Bill_to.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Bill_to</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Ship_to">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Ship_to.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Ship_to</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Shipping_Method">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Shipping_Method.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Shipping_Method</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Payment_Received">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Payment_Received.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                    <Format>'$'0.00;('$'0.00)</Format>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Payment_Received</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                            <rd:FormatSymbolCulture>en-US</rd:FormatSymbolCulture>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="SLPRSNID1">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!SLPRSNID.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>SLPRSNID1</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="SALSTERR">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!SALSTERR.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>SALSTERR</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Batch_Number1">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Batch_Number.Value</Value>
+                                  <Style>
+                                    <FontFamily>Tahoma</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Batch_Number1</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+              </TablixRows>
+            </TablixBody>
+            <TablixColumnHierarchy>
+              <TablixMembers>
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember>
+                  <Visibility>
+                    <Hidden>true</Hidden>
+                  </Visibility>
+                </TablixMember>
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+              </TablixMembers>
+            </TablixColumnHierarchy>
+            <TablixRowHierarchy>
+              <TablixMembers>
+                <TablixMember>
+                  <KeepWithGroup>After</KeepWithGroup>
+                  <RepeatOnNewPage>true</RepeatOnNewPage>
+                  <KeepTogether>true</KeepTogether>
+                </TablixMember>
+                <TablixMember>
+                  <Group Name="table1_Details_Group">
+                    <DataElementName>Detail</DataElementName>
+                  </Group>
+                  <TablixMembers>
+                    <TablixMember />
+                  </TablixMembers>
+                  <DataElementName>Detail_Collection</DataElementName>
+                  <DataElementOutput>Output</DataElementOutput>
+                  <KeepTogether>true</KeepTogether>
+                </TablixMember>
+              </TablixMembers>
+            </TablixRowHierarchy>
+            <DataSetName>DataSet2</DataSetName>
+            <Top>0.36in</Top>
+            <Height>0.43in</Height>
+            <Width>21.78125in</Width>
+            <ZIndex>1</ZIndex>
+            <Style />
+          </Tablix>
+        </ReportItems>
+        <Height>0.79in</Height>
+        <Style />
+      </Body>
+      <Width>22.23958in</Width>
+      <Page>
+        <LeftMargin>1in</LeftMargin>
+        <RightMargin>1in</RightMargin>
+        <TopMargin>1in</TopMargin>
+        <BottomMargin>1in</BottomMargin>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <ReportParameters>
+    <ReportParameter Name="DATE1">
+      <DataType>DateTime</DataType>
+      <Nullable>true</Nullable>
+      <DefaultValue>
+        <Values>
+          <Value xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true" />
+        </Values>
+      </DefaultValue>
+      <Prompt>From Doc Date:</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="DATE2">
+      <DataType>DateTime</DataType>
+      <Nullable>true</Nullable>
+      <DefaultValue>
+        <Values>
+          <Value xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true" />
+        </Values>
+      </DefaultValue>
+      <Prompt>To Doc Date:</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="Cust">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>Customer Number:</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="TypeID">
+      <DataType>String</DataType>
+      <DefaultValue>
+        <DataSetReference>
+          <DataSetName>TypeID</DataSetName>
+          <ValueField>Type_ID</ValueField>
+        </DataSetReference>
+      </DefaultValue>
+      <Prompt>Type ID:</Prompt>
+      <ValidValues>
+        <DataSetReference>
+          <DataSetName>TypeID</DataSetName>
+          <ValueField>Type_ID</ValueField>
+          <LabelField>Type_ID</LabelField>
+        </DataSetReference>
+      </ValidValues>
+      <MultiValue>true</MultiValue>
+    </ReportParameter>
+    <ReportParameter Name="PostingStatus">
+      <DataType>String</DataType>
+      <Prompt>Posting Status</Prompt>
+      <ValidValues>
+        <ParameterValues>
+          <ParameterValue>
+            <Value>0</Value>
+            <Label>Unposted</Label>
+          </ParameterValue>
+          <ParameterValue>
+            <Value>2</Value>
+            <Label>Posted</Label>
+          </ParameterValue>
+          <ParameterValue>
+            <Value>1</Value>
+            <Label>All</Label>
+          </ParameterValue>
+        </ParameterValues>
+      </ValidValues>
+    </ReportParameter>
+    <ReportParameter Name="PO">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>PO Num:</Prompt>
+    </ReportParameter>
+  </ReportParameters>
+  <ReportParametersLayout>
+    <GridLayoutDefinition>
+      <NumberOfColumns>2</NumberOfColumns>
+      <NumberOfRows>3</NumberOfRows>
+      <CellDefinitions>
+        <CellDefinition>
+          <ColumnIndex>0</ColumnIndex>
+          <RowIndex>0</RowIndex>
+          <ParameterName>DATE1</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>0</RowIndex>
+          <ParameterName>DATE2</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>0</ColumnIndex>
+          <RowIndex>1</RowIndex>
+          <ParameterName>Cust</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>1</RowIndex>
+          <ParameterName>TypeID</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>0</ColumnIndex>
+          <RowIndex>2</RowIndex>
+          <ParameterName>PostingStatus</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>2</RowIndex>
+          <ParameterName>PO</ParameterName>
+        </CellDefinition>
+      </CellDefinitions>
+    </GridLayoutDefinition>
+  </ReportParametersLayout>
+  <Language>en-US</Language>
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <rd:ReportUnitType>Inch</rd:ReportUnitType>
+  <rd:ReportServerUrl>http://reporting.insightinvestments.com/ReportServer</rd:ReportServerUrl>
+  <rd:ReportID>6e233a9c-6665-4f72-83b3-c4f8fb560790</rd:ReportID>
+</Report>
